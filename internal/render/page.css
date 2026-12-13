@@ -177,6 +177,12 @@ body:has(> .prose)::before {
 .prose hr { border: 0; height: 1px; margin: 3.5rem 0; background: linear-gradient(90deg, transparent, var(--line) 20%, var(--line) 80%, transparent); }
 .prose img, .prose video { max-width: 100%; height: auto; border-radius: 14px; box-shadow: var(--shadow); }
 .prose svg { max-width: 100%; height: auto; }
+/* Wraps a maximize-able image or inline SVG (see internal/render/page.go's
+   imageZoom script) so its hover-revealed .mermaid-zoom-btn has something
+   to position against, without changing the image's own layout. */
+.prose-zoomable { position: relative; display: inline-block; max-width: 100%; vertical-align: top; }
+.prose-zoomable:hover .mermaid-zoom-btn,
+.prose-zoomable:focus-within .mermaid-zoom-btn { opacity: 1; }
 .prose dt { font-weight: 650; }
 .prose dd { margin: 0.25rem 0 1rem 1.25rem; color: var(--muted); }
 .prose mark:not(.slashdocs-mark) { color: inherit; background: linear-gradient(transparent 50%, color-mix(in srgb, #ffd43b 55%, transparent) 0); padding: 0 0.1em; }
@@ -461,7 +467,9 @@ code, pre { font-family: var(--mono); font-feature-settings: "liga" 0, "calt" 0;
 .mermaid-zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
 .mermaid-zoom-btn svg { width: 1rem; height: 1rem; }
 /* Maximize overlay host: fixed over the viewport, dimmed backdrop. Its
-   panel, close button, and pan/zoom are built in page.go. */
+   panel, close button, and pan/zoom are built in page.go's mermaid and
+   imageZoom scripts, which both create this same DOM shape so one set of
+   rules below serves both. */
 .mermaid-overlay {
   position: fixed;
   inset: 0;
@@ -469,6 +477,38 @@ code, pre { font-family: var(--mono); font-feature-settings: "liga" 0, "calt" 0;
   padding: 2rem;
   background: rgba(0, 0, 0, 0.1);
 }
+.mermaid-overlay-backdrop { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.mermaid-overlay-panel {
+  position: relative;
+  width: min(94vw, 1400px);
+  height: min(88vh, 900px);
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  background: radial-gradient(color-mix(in srgb, var(--ink) 11%, transparent) 1px, transparent 1.2px) 0 0 / 18px 18px, var(--bg);
+  touch-action: none;
+}
+.mermaid-overlay-stage { position: absolute; top: 50%; left: 50%; }
+.mermaid-overlay-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+  z-index: 1;
+}
+.mermaid-overlay-close:hover { border-color: var(--accent); color: var(--accent); }
+.mermaid-overlay-close svg { width: 1.1rem; height: 1.1rem; }
 
 /* Footnotes */
 .footnotes { margin-top: 4rem; font-size: 0.88rem; color: var(--muted); }
